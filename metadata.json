@@ -1,0 +1,6 @@
+{
+  "name": "BolBuddy",
+  "description": "Simple AI language tutor with an expressive mascot call interface, voice practice, and live bilingual subtitles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

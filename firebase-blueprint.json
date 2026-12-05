@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile and global language preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "knownLanguageCode": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "preferredAccentId": { "type": "string" },
+        "learningGoal": {
+          "type": "string",
+          "enum": ["daily_conversation", "professional", "accent_training", "general_fluency"]
+        },
+        "dailyMinutes": { "type": "integer" },
+        "tutorMood": {
+          "type": "string",
+          "enum": ["FRIENDLY_COACH", "PLAYFUL_ROAST"]
+        },
+        "onboardingCompleted": { "type": "boolean" },
+        "xp": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "lastPracticeDate": { "type": "string" },
+        "sessionsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "knownLanguageCode",
+        "targetLanguageCode",
+        "preferredAccentId",
+        "learningGoal",
+        "dailyMinutes",
+        "tutorMood",
+        "onboardingCompleted",
+        "xp",
+        "streakDays",
+        "lastPracticeDate",
+        "sessionsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LanguageProfile": {
+      "title": "LanguageProfile",
+      "description": "Per-target-language learning state preserved across language switches",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "preferredAccentId": { "type": "string" },
+        "learningGoal": { "type": "string" },
+        "estimatedLevel": { "type": "string" },
+        "lastAssessmentScore": { "type": "integer" },
+        "hasCompletedAssessment": { "type": "boolean" },
+        "activeCourseId": { "type": "string" },
+        "completedLessonsCount": { "type": "integer" },
+        "totalLessonsCount": { "type": "integer" },
+        "xpInLanguage": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "languageCode",
+        "preferredAccentId",
+        "learningGoal",
+        "estimatedLevel",
+        "lastAssessmentScore",
+        "hasCompletedAssessment",
+        "activeCourseId",
+        "completedLessonsCount",
+        "totalLessonsCount",
+        "xpInLanguage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpeakingAssessment": {
+      "title": "SpeakingAssessment",
+      "description": "Structured AI Speaking Assessment result",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "knownLanguageCode": { "type": "string" },
+        "accentId": { "type": "string" },
+        "overallScore": { "type": "integer" },
+        "estimatedLevel": { "type": "string" },
+        "grammarScore": { "type": "integer" },
+        "vocabularyScore": { "type": "integer" },
+        "fluencyScore": { "type": "integer" },
+        "pronunciationScore": { "type": "integer" },
+        "audioUsed": { "type": "boolean" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "recommendedDailyMinutes": { "type": "integer" },
+        "recommendedLearningGoal": { "type": "string" },
+        "recommendedCourseDuration": { "type": "integer" },
+        "learningTopics": { "type": "array" },
+        "assessmentSummary": { "type": "string" },
+        "rawJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "targetLanguageCode",
+        "knownLanguageCode",
+        "accentId",
+        "overallScore",
+        "estimatedLevel",
+        "grammarScore",
+        "vocabularyScore",
+        "fluencyScore",
+        "audioUsed",
+        "strengths",
+        "weaknesses",
+        "recommendedDailyMinutes",
+        "recommendedLearningGoal",
+        "recommendedCourseDuration",
+        "learningTopics",
+        "assessmentSummary",
+        "rawJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Personalized learning roadmap for a target language",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "accentId": { "type": "string" },
+        "goalId": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "cefrLevel": { "type": "string" },
+        "estimatedDurationDays": { "type": "integer" },
+        "dailyMinutes": { "type": "integer" },
+        "totalLessons": { "type": "integer" },
+        "completedLessons": { "type": "integer" },
+        "focusSkills": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "targetLanguageCode",
+        "accentId",
+        "goalId",
+        "title",
+        "subtitle",
+        "cefrLevel",
+        "estimatedDurationDays",
+        "dailyMinutes",
+        "totalLessons",
+        "completedLessons",
+        "focusSkills",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CourseLesson": {
+      "title": "CourseLesson",
+      "description": "Individual lesson inside a user's personalized roadmap",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "dayNumber": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "topic": { "type": "string" },
+        "objective": { "type": "string" },
+        "keyPhrases": { "type": "array" },
+        "grammarFocus": { "type": "string" },
+        "estimatedMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "xpReward": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "courseId",
+        "targetLanguageCode",
+        "dayNumber",
+        "orderIndex",
+        "title",
+        "topic",
+        "objective",
+        "keyPhrases",
+        "grammarFocus",
+        "estimatedMinutes",
+        "completed",
+        "xpReward",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TutorSession": {
+      "title": "TutorSession",
+      "description": "Logged AI Tutor conversation and post-session feedback",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "knownLanguageCode": { "type": "string" },
+        "accentId": { "type": "string" },
+        "sessionMode": { "type": "string" },
+        "topic": { "type": "string" },
+        "audioUsed": { "type": "boolean" },
+        "overallPerformance": { "type": "string" },
+        "mistakes": { "type": "array" },
+        "correctedSentences": { "type": "array" },
+        "newVocabulary": { "type": "array" },
+        "pronunciationFeedback": { "type": "string" },
+        "nextSuggestion": { "type": "string" },
+        "xpEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "targetLanguageCode",
+        "knownLanguageCode",
+        "accentId",
+        "sessionMode",
+        "topic",
+        "audioUsed",
+        "overallPerformance",
+        "mistakes",
+        "correctedSentences",
+        "newVocabulary",
+        "nextSuggestion",
+        "xpEarned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VocabularyItem": {
+      "title": "VocabularyItem",
+      "description": "Saved or learned vocabulary item for a target language",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "word": { "type": "string" },
+        "phonetic": { "type": "string" },
+        "meaning": { "type": "string" },
+        "exampleSentence": { "type": "string" },
+        "mastered": { "type": "boolean" },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "targetLanguageCode",
+        "word",
+        "phonetic",
+        "meaning",
+        "exampleSentence",
+        "mastered",
+        "reviewCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrammarWeakness": {
+      "title": "GrammarWeakness",
+      "description": "Identified grammar weakness or practice topic",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetLanguageCode": { "type": "string" },
+        "topic": { "type": "string" },
+        "explanation": { "type": "string" },
+        "exampleMistake": { "type": "string" },
+        "exampleCorrection": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "targetLanguageCode",
+        "topic",
+        "explanation",
+        "exampleMistake",
+        "exampleCorrection",
+        "resolved",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User root document storing language preferences, XP, and streaks"
+    },
+    "/users/{userId}/languageProfiles/{langCode}": {
+      "schema": { "$ref": "#/entities/LanguageProfile" },
+      "description": "Per-target-language state and progress"
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/SpeakingAssessment" },
+      "description": "User speaking assessment reports"
+    },
+    "/users/{userId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Personalized learning roadmaps"
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/CourseLesson" },
+      "description": "Course lessons per target language"
+    },
+    "/users/{userId}/tutorSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TutorSession" },
+      "description": "Saved AI tutor sessions and feedback"
+    },
+    "/users/{userId}/vocabulary/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabularyItem" },
+      "description": "User vocabulary flashcards"
+    },
+    "/users/{userId}/grammarWeaknesses/{topicId}": {
+      "schema": { "$ref": "#/entities/GrammarWeakness" },
+      "description": "User grammar weaknesses and practice drills"
+    }
+  }
+}

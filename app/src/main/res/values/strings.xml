@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">BolBuddy</string>
+    <string name="setup_tagline">Pick your languages &amp; start talking</string>
+    <string name="known_language_label">I speak (Learn from)</string>
+    <string name="target_language_label">I want to learn</string>
+    <string name="swap_languages_cd">Swap languages</string>
+    <string name="tutor_vibe_label">Tutor personality</string>
+    <string name="vibe_playful_roast">Playful Roast</string>
+    <string name="vibe_playful_roast_desc">Dramatic comedic scolding on mistakes</string>
+    <string name="vibe_friendly_coach">Gentle Coach</string>
+    <string name="vibe_friendly_coach_desc">Warm, patient encouragement</string>
+    <string name="start_call_cta">Start Practice Call</string>
+    <string name="same_language_warning">Pick two different languages to start.</string>
+    <string name="select_language_title">Select Language</string>
+    <string name="search_language_hint">Search language…</string>
+
+    <string name="call_status_connecting">Connecting live voice…</string>
+    <string name="call_status_listening">Listening… speak naturally</string>
+    <string name="call_status_muted">Mic muted — tap mic to unmute</string>
+    <string name="call_status_thinking">Buddy is thinking…</string>
+    <string name="call_status_speaking">Buddy is speaking…</string>
+    <string name="call_status_ready">Live voice connected — just speak</string>
+    <string name="live_badge">LIVE HD</string>
+
+    <string name="repeat_phrase_cd">Ask Buddy to repeat slowly</string>
+    <string name="toggle_subtitles_cd">Toggle subtitles</string>
+    <string name="toggle_keyboard_cd">Type reply instead</string>
+    <string name="mic_listen_cd">Speak or unmute microphone</string>
+    <string name="mic_stop_cd">Mute microphone</string>
+    <string name="end_call_cd">End practice call</string>
+    <string name="type_reply_hint">Type a message to Buddy…</string>
+    <string name="send_reply_cd">Send reply</string>
+    <string name="retry_button">Try Again</string>
+    <string name="mic_permission_needed">Microphone permission is needed for live voice call, or type below to chat.</string>
+    <string name="speech_unavailable_hint">Voice recognition unavailable — use the keyboard icon to type!</string>
+    <string name="streak_label">Streak %1$d</string>
+    <string name="repeat_after_me_label">Say this:</string>
+    <string name="you_said_label">You said:</string>
+
+    <string name="auth_subtitle">Your personal AI voice tutor for 10 languages</string>
+    <string name="auth_feature_speaking">Live AI speaking tests &amp; personalized CEFR scoring</string>
+    <string name="auth_feature_languages">Dynamic roadmaps across 10 languages &amp; accents</string>
+    <string name="auth_feature_roadmap">Conversation, pronunciation, vocabulary &amp; grammar</string>
+    <string name="sign_in_google_cta">Continue with Google</string>
+    <string name="signing_in_label">Signing in…</string>
+
+    <string name="onboarding_title">Welcome, %1$s!</string>
+    <string name="onboarding_subtitle">Customize your languages, accent, and learning goal</string>
+    <string name="preferred_accent_label">Preferred %1$s accent</string>
+    <string name="learning_goal_label">Learning goal</string>
+    <string name="daily_time_label">Daily study time</string>
+    <string name="save_preferences_cta">Save &amp; Continue</string>
+
+    <string name="daily_streak_cd">Daily streak</string>
+    <string name="notifications_cd">Notifications</string>
+    <string name="speaking_test_card_title">Check Your %1$s Speaking Level</string>
+    <string name="speaking_test_card_desc">Have a short, natural conversation with Buddy in %1$s to build your personalized roadmap.</string>
+    <string name="start_speaking_test_cta">Start Speaking Test</string>
+    <string name="ai_tutor_promo_title">Practice %1$s Speaking With Buddy</string>
+    <string name="talk_with_buddy_cta">Talk With Buddy</string>
+    <string name="course_progress_title">Course Progress</string>
+    <string name="daily_skill_hub_title">Daily Practice Hub</string>
+    <string name="recommended_paths_title">Personalized Course Recommendations</string>
+    <string name="learn_roadmap_title">%1$s Learning Roadmap</string>
+</resources>

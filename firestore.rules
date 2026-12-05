@@ -1,0 +1,435 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(arr, maxLen, maxItemLen) {
+      return arr is list &&
+             arr.size() <= maxLen &&
+             (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidGoal(goal) {
+      return goal in ['daily_conversation', 'professional', 'accent_training', 'general_fluency'];
+    }
+
+    function isValidCefr(level) {
+      return level in ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 200)) &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 600)) &&
+             data.knownLanguageCode is string && data.knownLanguageCode.size() >= 2 && data.knownLanguageCode.size() <= 24 &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.preferredAccentId is string && data.preferredAccentId.size() >= 2 && data.preferredAccentId.size() <= 64 &&
+             isValidGoal(data.learningGoal) &&
+             data.dailyMinutes is int && data.dailyMinutes >= 5 && data.dailyMinutes <= 180 &&
+             data.tutorMood in ['FRIENDLY_COACH', 'PLAYFUL_ROAST'] &&
+             data.onboardingCompleted is bool &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.lastPracticeDate is string && data.lastPracticeDate.size() <= 32 &&
+             data.sessionsCount is int && data.sessionsCount >= 0 && data.sessionsCount <= 1000000;
+    }
+
+    function isValidLanguageProfile(data, userId) {
+      return data.userId == userId &&
+             data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 24 &&
+             data.preferredAccentId is string && data.preferredAccentId.size() >= 2 && data.preferredAccentId.size() <= 64 &&
+             isValidGoal(data.learningGoal) &&
+             isValidCefr(data.estimatedLevel) &&
+             data.lastAssessmentScore is int && data.lastAssessmentScore >= 0 && data.lastAssessmentScore <= 100 &&
+             data.hasCompletedAssessment is bool &&
+             data.activeCourseId is string && data.activeCourseId.size() <= 128 &&
+             data.completedLessonsCount is int && data.completedLessonsCount >= 0 && data.completedLessonsCount <= 500 &&
+             data.totalLessonsCount is int && data.totalLessonsCount >= 0 && data.totalLessonsCount <= 500 &&
+             data.xpInLanguage is int && data.xpInLanguage >= 0 && data.xpInLanguage <= 10000000;
+    }
+
+    function isValidSpeakingAssessment(data, userId) {
+      return data.userId == userId &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.knownLanguageCode is string && data.knownLanguageCode.size() >= 2 && data.knownLanguageCode.size() <= 24 &&
+             data.accentId is string && data.accentId.size() >= 2 && data.accentId.size() <= 64 &&
+             data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100 &&
+             data.estimatedLevel in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] &&
+             data.grammarScore is int && data.grammarScore >= 0 && data.grammarScore <= 100 &&
+             data.vocabularyScore is int && data.vocabularyScore >= 0 && data.vocabularyScore <= 100 &&
+             data.fluencyScore is int && data.fluencyScore >= 0 && data.fluencyScore <= 100 &&
+             (!('pronunciationScore' in data) || data.pronunciationScore == null || (data.pronunciationScore is int && data.pronunciationScore >= 0 && data.pronunciationScore <= 100)) &&
+             data.audioUsed is bool &&
+             isValidStringList(data.strengths, 10, 200) &&
+             isValidStringList(data.weaknesses, 10, 200) &&
+             data.recommendedDailyMinutes is int && data.recommendedDailyMinutes >= 5 && data.recommendedDailyMinutes <= 180 &&
+             isValidGoal(data.recommendedLearningGoal) &&
+             data.recommendedCourseDuration is int && data.recommendedCourseDuration >= 1 && data.recommendedCourseDuration <= 365 &&
+             isValidStringList(data.learningTopics, 20, 200) &&
+             data.assessmentSummary is string && data.assessmentSummary.size() <= 2000 &&
+             data.rawJson is string && data.rawJson.size() <= 8000;
+    }
+
+    function isValidCourse(data, userId) {
+      return data.userId == userId &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.accentId is string && data.accentId.size() >= 2 && data.accentId.size() <= 64 &&
+             isValidGoal(data.goalId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subtitle is string && data.subtitle.size() <= 300 &&
+             data.cefrLevel in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] &&
+             data.estimatedDurationDays is int && data.estimatedDurationDays >= 1 && data.estimatedDurationDays <= 365 &&
+             data.dailyMinutes is int && data.dailyMinutes >= 5 && data.dailyMinutes <= 180 &&
+             data.totalLessons is int && data.totalLessons >= 1 && data.totalLessons <= 200 &&
+             data.completedLessons is int && data.completedLessons >= 0 && data.completedLessons <= 200 &&
+             isValidStringList(data.focusSkills, 12, 160) &&
+             data.status in ['active', 'archived'];
+    }
+
+    function isValidLesson(data, userId) {
+      return data.userId == userId &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 365 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200 &&
+             data.objective is string && data.objective.size() <= 400 &&
+             isValidStringList(data.keyPhrases, 12, 240) &&
+             data.grammarFocus is string && data.grammarFocus.size() <= 200 &&
+             data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 120 &&
+             data.completed is bool &&
+             data.xpReward is int && data.xpReward >= 0 && data.xpReward <= 1000;
+    }
+
+    function isValidTutorSession(data, userId) {
+      return data.userId == userId &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.knownLanguageCode is string && data.knownLanguageCode.size() >= 2 && data.knownLanguageCode.size() <= 24 &&
+             data.accentId is string && data.accentId.size() >= 2 && data.accentId.size() <= 64 &&
+             data.sessionMode in ['FREE_PRACTICE', 'SPEAKING_ASSESSMENT', 'LESSON_PRACTICE'] &&
+             data.topic is string && data.topic.size() <= 200 &&
+             data.audioUsed is bool &&
+             data.overallPerformance is string && data.overallPerformance.size() <= 1000 &&
+             isValidStringList(data.mistakes, 15, 300) &&
+             isValidStringList(data.correctedSentences, 15, 300) &&
+             isValidStringList(data.newVocabulary, 15, 200) &&
+             (!('pronunciationFeedback' in data) || data.pronunciationFeedback == null || (data.pronunciationFeedback is string && data.pronunciationFeedback.size() <= 600)) &&
+             data.nextSuggestion is string && data.nextSuggestion.size() <= 400 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 1000;
+    }
+
+    function isValidVocabularyItem(data, userId) {
+      return data.userId == userId &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.word is string && data.word.size() >= 1 && data.word.size() <= 160 &&
+             data.phonetic is string && data.phonetic.size() <= 160 &&
+             data.meaning is string && data.meaning.size() >= 1 && data.meaning.size() <= 240 &&
+             data.exampleSentence is string && data.exampleSentence.size() <= 400 &&
+             data.mastered is bool &&
+             data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 10000;
+    }
+
+    function isValidGrammarWeakness(data, userId) {
+      return data.userId == userId &&
+             data.targetLanguageCode is string && data.targetLanguageCode.size() >= 2 && data.targetLanguageCode.size() <= 24 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 160 &&
+             data.explanation is string && data.explanation.size() <= 600 &&
+             data.exampleMistake is string && data.exampleMistake.size() <= 300 &&
+             data.exampleCorrection is string && data.exampleCorrection.size() <= 300 &&
+             data.resolved is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'knownLanguageCode', 'targetLanguageCode',
+                         'preferredAccentId', 'learningGoal', 'dailyMinutes', 'tutorMood',
+                         'onboardingCompleted', 'xp', 'streakDays', 'lastPracticeDate',
+                         'sessionsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'photoUrl', 'knownLanguageCode',
+                         'targetLanguageCode', 'preferredAccentId', 'learningGoal', 'dailyMinutes',
+                         'tutorMood', 'onboardingCompleted', 'xp', 'streakDays',
+                         'lastPracticeDate', 'sessionsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'photoUrl', 'knownLanguageCode',
+                         'targetLanguageCode', 'preferredAccentId', 'learningGoal',
+                         'dailyMinutes', 'tutorMood', 'onboardingCompleted', 'xp',
+                         'streakDays', 'lastPracticeDate', 'sessionsCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /languageProfiles/{langCode} {
+        allow get: if isOwner(userId) && isValidId(langCode);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(langCode) &&
+                         incoming().languageCode == langCode &&
+                         incoming().keys().hasAll([
+                           'userId', 'languageCode', 'preferredAccentId', 'learningGoal',
+                           'estimatedLevel', 'lastAssessmentScore', 'hasCompletedAssessment',
+                           'activeCourseId', 'completedLessonsCount', 'totalLessonsCount',
+                           'xpInLanguage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'languageCode', 'preferredAccentId', 'learningGoal',
+                           'estimatedLevel', 'lastAssessmentScore', 'hasCompletedAssessment',
+                           'activeCourseId', 'completedLessonsCount', 'totalLessonsCount',
+                           'xpInLanguage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLanguageProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(langCode) &&
+                         incoming().userId == existing().userId &&
+                         incoming().languageCode == existing().languageCode &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLanguageProfile(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'preferredAccentId', 'learningGoal', 'estimatedLevel',
+                           'lastAssessmentScore', 'hasCompletedAssessment', 'activeCourseId',
+                           'completedLessonsCount', 'totalLessonsCount', 'xpInLanguage', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(langCode);
+      }
+
+      match /assessments/{assessmentId} {
+        allow get: if isOwner(userId) && isValidId(assessmentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(assessmentId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetLanguageCode', 'knownLanguageCode', 'accentId',
+                           'overallScore', 'estimatedLevel', 'grammarScore', 'vocabularyScore',
+                           'fluencyScore', 'audioUsed', 'strengths', 'weaknesses',
+                           'recommendedDailyMinutes', 'recommendedLearningGoal',
+                           'recommendedCourseDuration', 'learningTopics', 'assessmentSummary',
+                           'rawJson', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetLanguageCode', 'knownLanguageCode', 'accentId',
+                           'overallScore', 'estimatedLevel', 'grammarScore', 'vocabularyScore',
+                           'fluencyScore', 'pronunciationScore', 'audioUsed', 'strengths', 'weaknesses',
+                           'recommendedDailyMinutes', 'recommendedLearningGoal',
+                           'recommendedCourseDuration', 'learningTopics', 'assessmentSummary',
+                           'rawJson', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidSpeakingAssessment(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(assessmentId);
+      }
+
+      match /courses/{courseId} {
+        allow get: if isOwner(userId) && isValidId(courseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(courseId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetLanguageCode', 'accentId', 'goalId', 'title',
+                           'subtitle', 'cefrLevel', 'estimatedDurationDays', 'dailyMinutes',
+                           'totalLessons', 'completedLessons', 'focusSkills', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetLanguageCode', 'accentId', 'goalId', 'title',
+                           'subtitle', 'cefrLevel', 'estimatedDurationDays', 'dailyMinutes',
+                           'totalLessons', 'completedLessons', 'focusSkills', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCourse(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(courseId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCourse(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completedLessons', 'status', 'dailyMinutes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(courseId);
+      }
+
+      match /lessons/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'courseId', 'targetLanguageCode', 'dayNumber',
+                           'orderIndex', 'title', 'topic', 'objective', 'keyPhrases',
+                           'grammarFocus', 'estimatedMinutes', 'completed', 'xpReward',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'courseId', 'targetLanguageCode', 'dayNumber',
+                           'orderIndex', 'title', 'topic', 'objective', 'keyPhrases',
+                           'grammarFocus', 'estimatedMinutes', 'completed', 'xpReward',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLesson(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().courseId == existing().courseId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLesson(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completed', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+
+      match /tutorSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetLanguageCode', 'knownLanguageCode', 'accentId',
+                           'sessionMode', 'topic', 'audioUsed', 'overallPerformance',
+                           'mistakes', 'correctedSentences', 'newVocabulary',
+                           'nextSuggestion', 'xpEarned', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetLanguageCode', 'knownLanguageCode', 'accentId',
+                           'sessionMode', 'topic', 'audioUsed', 'overallPerformance',
+                           'mistakes', 'correctedSentences', 'newVocabulary', 'pronunciationFeedback',
+                           'nextSuggestion', 'xpEarned', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidTutorSession(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /vocabulary/{wordId} {
+        allow get: if isOwner(userId) && isValidId(wordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(wordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetLanguageCode', 'word', 'phonetic', 'meaning',
+                           'exampleSentence', 'mastered', 'reviewCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetLanguageCode', 'word', 'phonetic', 'meaning',
+                           'exampleSentence', 'mastered', 'reviewCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidVocabularyItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(wordId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidVocabularyItem(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'mastered', 'reviewCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(wordId);
+      }
+
+      match /grammarWeaknesses/{topicId} {
+        allow get: if isOwner(userId) && isValidId(topicId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(topicId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetLanguageCode', 'topic', 'explanation',
+                           'exampleMistake', 'exampleCorrection', 'resolved',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetLanguageCode', 'topic', 'explanation',
+                           'exampleMistake', 'exampleCorrection', 'resolved',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidGrammarWeakness(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(topicId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidGrammarWeakness(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'resolved', 'explanation', 'exampleMistake', 'exampleCorrection', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+    }
+  }
+}
